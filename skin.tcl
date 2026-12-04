@@ -6,8 +6,8 @@ package require de1plus 1.0
 #
 #  Author:  Blastize
 #  SPDX-License-Identifier: GPL-3.0-or-later
-#  Version: 0.66.0  (a 0.1 / 0.5 / 1.0 step for dose and yield too, like
-#                    grind's; see
+#  Version: 0.67.0  (a tap on the home weight readout tares a connected
+#                    scale; see
 #                    `variable version`)
 #
 #
@@ -121,7 +121,7 @@ package require de1plus 1.0
 #############################################################################
 
 namespace eval ::lumen {
-    variable version "0.66.0"
+    variable version "0.67.0"
 
     # 0.64.0: this skin's own folder, taken once while skin.tcl is sourced
     # (gui.tcl sources [skin_directory]/skin.tcl). Shipped read-only assets
@@ -5518,6 +5518,35 @@ proc ::lumen::act::reconnect_scale {} {
     }
 }
 
+# 0.67.0 (owner request): a tap on the home weight readout TARES a connected
+# scale and only reconnects one that is not connected. The mechanism is
+# Streamline's scale_tare_or_reconnect (Streamline/skin.tcl:688): connected
+# -> ::device::scale::tare (device_scale.tcl:321) + a "Tare" toast through
+# the core's popup; otherwise the reconnect above. The core's tare declines a
+# second request inside its 1 s holdoff by itself, so a double tap is one tare.
+# One guard Streamline lacks: no tare while water flows
+# (::de1::state::is_flow_state -- espresso, steam, hot water, flush). The core
+# tares on its own before a shot; a hand tare mid-pour would zero the weight
+# that stop-on-weight is counting. Home is not on screen then anyway; this
+# keeps it so if a page switch ever lags.
+proc ::lumen::act::scale_tap {} {
+    if { ![::lumen::data::scale_connected] } {
+        reconnect_scale
+        return
+    }
+    if { [info commands ::de1::state::is_flow_state] ne "" \
+            && [::de1::state::is_flow_state] } {
+        msg -NOTICE "Lumen: tare declined while water is flowing"
+        return
+    }
+    if { [catch {
+        ::device::scale::tare
+        popup [translate "Tare"]
+    } err] } {
+        msg -ERROR "Lumen: could not tare the scale: $err"
+    }
+}
+
 # Opens the Shot History Editor's card list -- the shortcut for editing and
 # soft-deleting past shots. open_page is the plugin's public entry, and its
 # settings page captures the page it was opened from by itself, so Done
@@ -8463,11 +8492,12 @@ proc ::lumen::build_home {} {
     var $p [expr {$L(scale_read_x) + $L(scale_read_w) / 2.0}] $mid \
         {[::lumen::data::scale_weight_line]} \
         -font $L(font_data) -fill $C(ink_2) -anchor center -justify center
-    # The readout was a dead zone. Tapping it forces a scale reconnect --
-    # the affordance every other skin puts on its weight display, and the
-    # only way back once the core has spent its automatic retries.
+    # The readout was a dead zone. Tapping it tares a connected scale
+    # (0.67.0) and otherwise forces a reconnect -- the affordance every
+    # other skin puts on its weight display, and the only way back once the
+    # core has spent its automatic retries.
     tap $p $L(scale_read_x) $L(scale_y) $L(scale_read_w) $L(scale_h) \
-        {::lumen::act::reconnect_scale} "Scale"
+        {::lumen::act::scale_tap} "Scale"
 
     glass $p $L(scale_set_x) $L(scale_y) $L(scale_set_w) $L(scale_h) \
         -radius $L(radius_sm) -fill $C(crema_lo) -outline $C(crema_brd)

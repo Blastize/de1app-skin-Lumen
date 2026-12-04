@@ -1,7 +1,7 @@
 # Lumen
 
 **A glass dashboard home screen for the Decent DE1: grind recommendation, last shot, shot graph and next-shot beans, without opening Settings.**
-Version 0.66.0 · a skin for the Decent DE1app · by Blastize
+Version 0.67.0 · a skin for the Decent DE1app · by Blastize
 
 ![The Lumen home screen in a custom theme: grind tile, last shot, live graph, next-shot strip, and the taskbar with three favorite profile names, the loaded one glowing](docs/home_custom_theme.png)
 
@@ -56,9 +56,15 @@ shot — all reachable without going into Settings. It is built to work with
 GrindAdvisor, DYE, Bean Scanner, ShotHistoryEditor, MaintenanceTracker
 and SDB.
 
-**Version 0.66.0 — every page built, baked and running on the tablet.**
+**Version 0.67.0 — every page built, baked and running on the tablet.**
 
-New in 0.66.0: **a step for dose and yield too.** DOSE and YIELD now have
+New in 0.67.0: **tap the weight to tare.** With your scale connected and
+its weight showing on the home screen, tap the weight box: the scale goes
+to zero and a short "Tare" note appears. Two quick taps count as one. With
+no scale connected the same tap still reconnects it, as before. It never
+tares while water is flowing (the app tares on its own before a shot).
+
+Earlier, 0.66.0: **a step for dose and yield too.** DOSE and YIELD now have
 their own **Step 0.1** link at the right of the label, just like GRIND:
 tap it for 0.5 or 1.0. Each of the three keeps its own step, so you can
 move the grind in halves, the dose in tenths and the yield in whole
@@ -467,7 +473,7 @@ backdrop and let the shadow do the separating.
 | ◀ ▶ (next-shot card) | The bag being cycled, with a dot per reachable bag beside Edit — filled for the one loaded, leftmost the most recent | Steps through your recently used beans; the grind tile, chart and LAST SHOT card all switch to that bag (0.30.0). It does not wrap: at the newest or oldest bag, that direction stops |
 | Edit | — | Opens DYE's next-shot editor |
 | − value + steppers | GRIND, DOSE, YIELD — the live value sits between the pills, with the derived ratio under the yield | Each tap one step, the group's own Step link (0.1 / 0.5 / 1.0; grind 0.65.0, dose and yield 0.66.0); hold to repeat, faster the longer you hold (0.65.0) |
-| Scale readout | Live weight, or `Connecting` (then `Tap to retry` after 30 s) / `Connect` / `no scale` | Forces a scale reconnect |
+| Scale readout | Live weight, or `Connecting` (then `Tap to retry` after 30 s) / `Connect` / `no scale` | Tares a connected scale; otherwise forces a reconnect |
 | Set dose | — | Stores the current scale weight as the dose |
 | Scan bag | — | Bean Scanner |
 

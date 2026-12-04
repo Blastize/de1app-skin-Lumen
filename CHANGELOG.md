@@ -4,6 +4,21 @@ Entries follow a documentation cap (about 15 lines each; longer only where a
 version added or changed a write capability). The original long-form entries
 survive unchanged in the archive snapshot of each version.
 
+## 0.67.0 - Tap the home weight readout to tare a connected scale (pass 30, 2026-12-04) - TABLET-VERIFIED 2026-12-04 22:16 (verify.sh PASS run 1)
+
+Base: 0.66.0 (1f1a1c8, tablet-verified). Minor, protocol lane (changes what a tap does). Owner: "Tear with a tap. When
+the weight is connected and displaying the weight, tapping the weight button on the tablet should tear the weight."
+- New `::lumen::act::scale_tap` on the home scale readout (was `reconnect_scale`). Connected
+  (`::device::scale::is_connected`) -> the core's `::device::scale::tare` + `popup "Tare"`, Streamline's
+  `scale_tare_or_reconnect` (Streamline/skin.tcl:688). Not connected -> `reconnect_scale`, unchanged.
+- The core's 1 s tare holdoff (device_scale.tcl:325) makes a double tap one tare; no `-force`.
+- Guard Streamline lacks: no tare while `::de1::state::is_flow_state` (espresso, steam, hot water, flush), logged as a
+  NOTICE; a core without that proc still tares. A failed tare is logged as an ERROR, never swallowed.
+- Tests: pass_30_offline 13/13 (new; the 0.66.0 copy fails it); pass_29's version pin relaxed to 0.66+; the whole chain.
+
+**Safety status:** no new write of any kind. The tap sends the scale its own tare command through the core's public
+API; no settings, file, history or SDB write. The DE1 itself gets no command.
+
 ## 0.66.0 - A 0.1 / 0.5 / 1.0 step for the home DOSE and YIELD steppers too (pass 29, 2026-10-28) - TABLET-VERIFIED 2026-10-28 02:47 (verify.sh PASS run 1)
 
 Base: 0.65.0 (bf9bd53, tablet-verified). Minor, protocol lane (two new preferences). Owner: "Add step for Dose and Yield as well".
