@@ -1,7 +1,7 @@
 # Lumen
 
 **A glass dashboard home screen for the Decent DE1: grind recommendation, last shot, shot graph and next-shot beans, without opening Settings.**
-Version 0.67.0 · a skin for the Decent DE1app · by Blastize
+Version 0.68.0 · a skin for the Decent DE1app · by Blastize
 
 ![The Lumen home screen in a custom theme: grind tile, last shot, live graph, next-shot strip, and the taskbar with three favorite profile names, the loaded one glowing](docs/home_custom_theme.png)
 
@@ -56,9 +56,17 @@ shot — all reachable without going into Settings. It is built to work with
 GrindAdvisor, DYE, Bean Scanner, ShotHistoryEditor, MaintenanceTracker
 and SDB.
 
-**Version 0.67.0 — every page built, baked and running on the tablet.**
+**Version 0.68.0 — every page built, baked and running on the tablet.**
 
-New in 0.67.0: **tap the weight to tare.** With your scale connected and
+New in 0.68.0: **the grind follows the bag.** When you step through your
+bags with the bag arrows, the next-shot GRIND is set to the number the
+grind tile shows for the bag you land on: its recommended grind, or its
+starting estimate when the bag has no shots yet. A bag with no number
+("--") leaves the grind as it was. You can still change it with + and -
+afterwards; it is only set again the next time you change bags with the
+arrows. Needs Grind Advisor.
+
+Earlier, 0.67.0: **tap the weight to tare.** With your scale connected and
 its weight showing on the home screen, tap the weight box: the scale goes
 to zero and a short "Tare" note appears. Two quick taps count as one. With
 no scale connected the same tap still reconnects it, as before. It never

@@ -6,8 +6,8 @@ package require de1plus 1.0
 #
 #  Author:  Blastize
 #  SPDX-License-Identifier: GPL-3.0-or-later
-#  Version: 0.67.0  (a tap on the home weight readout tares a connected
-#                    scale; see
+#  Version: 0.68.0  (a bag arrow also sets the next-shot grind to that
+#                    bag's grind; see
 #                    `variable version`)
 #
 #
@@ -121,7 +121,7 @@ package require de1plus 1.0
 #############################################################################
 
 namespace eval ::lumen {
-    variable version "0.67.0"
+    variable version "0.68.0"
 
     # 0.64.0: this skin's own folder, taken once while skin.tcl is sourced
     # (gui.tcl sources [skin_directory]/skin.tcl). Shipped read-only assets
@@ -1684,6 +1684,24 @@ proc ::lumen::data::grind_next {} {
     set est [grind_est]
     if { $est ne "" } { return "~[_grind_num [dict get $est grind]]" }
     return "--"
+}
+
+# 0.68.0: the number grind_next shows for the loaded bag, as a plain grind
+# setting (no "~"), or "" when the tile has none ("--"). The bag's own
+# recommendation first, else its starting estimate (owner decision
+# 2026-12-20: "follow estimates"). For a tap (act::grind_follow_bag), not
+# the tick.
+proc ::lumen::data::grind_target {} {
+    set rec [grind_rec]
+    if { $rec ne "" } {
+        set v [_g $rec next]
+    } else {
+        set est [grind_est]
+        if { $est eq "" } { return "" }
+        set v [dict get $est grind]
+    }
+    if { ![_is_num $v] } { return "" }
+    return [_grind_num $v]
 }
 
 # GrindAdvisor 3.19.0's plain words (rec key `plain`), or "" on an older
@@ -5251,6 +5269,40 @@ proc ::lumen::act::adjust_grind { dir } {
     return 1
 }
 
+# 0.68.0 (owner request 2026-12-20): after a bag arrow has switched the
+# bag, the next-shot grind follows it -- set to the number the grind tile
+# shows for that bag (data::grind_target: its recommendation, else its
+# starting estimate), so the set value no longer stays on the bag just
+# left. The writes are adjust_grind's, verbatim: DYE's staged value and
+# ::settings(grinder_setting) in memory now, one deferred save. Returns 1
+# if the grind changed.
+#
+# Left alone (0) when the tile has no number, and on a Grind Advisor
+# without recommendation_for_current_bag: grind_rec's fallbacks for those
+# builds can hand over the recommendation of the bag just left.
+proc ::lumen::act::grind_follow_bag {} {
+    if { [info procs ::plugins::GrindAdvisor::recommendation_for_current_bag] eq "" } { return 0 }
+    set new [::lumen::data::grind_target]
+    if { $new eq "" } {
+        msg -INFO "Lumen: no grind for this bag yet, the next-shot grind stays as it is"
+        return 0
+    }
+    if { $new < 0 || $new > 100 } {
+        msg -NOTICE "Lumen: grind $new for this bag is outside 0..100, the next-shot grind stays as it is"
+        return 0
+    }
+    set cur [::lumen::data::_field grinder_setting]
+    if { $cur eq $new } { return 0 }
+    if { [::lumen::data::dye_live] && [info exists ::plugins::DYE::settings(next_grinder_setting)] } {
+        set ::plugins::DYE::settings(next_grinder_setting) $new
+        _save_soon dye
+    }
+    set ::settings(grinder_setting) $new
+    _save_soon core
+    msg -INFO "Lumen: next-shot grind set to $new for this bag (was '$cur')"
+    return 1
+}
+
 # 0.64.2: the one DYE summary refresh both steppers use. Absent, disabled
 # or old DYE is tested, not caught (a swallowed error left errorInfo dirty
 # for the core's BLE error line); a real failure is logged.
@@ -5763,6 +5815,12 @@ proc ::lumen::act::cycle_bag { dir } {
             error "DYE did not switch the next shot to '$want' (it returned '$rc', the plan reads '$got')"
         }
         msg -INFO "Lumen: next shot bag set to '$want' from [file tail $path]"
+
+        # 0.68.0: the next-shot grind follows the bag. As with the chart
+        # below, a failure here must not undo the cycle.
+        if { [catch { grind_follow_bag } gerr] } {
+            msg -ERROR "Lumen: could not set the grind for '$want': $gerr"
+        }
 
         # 0.30.0 (owner request): the chart and LAST SHOT card follow the
         # bag, like the grind tile has since 0.22.0. 0.62.2: from the very

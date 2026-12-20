@@ -4,6 +4,24 @@ Entries follow a documentation cap (about 15 lines each; longer only where a
 version added or changed a write capability). The original long-form entries
 survive unchanged in the archive snapshot of each version.
 
+## 0.68.0 - A bag arrow also sets the next-shot grind to that bag's grind (pass 31, 2026-12-20) - TABLET-VERIFIED 2026-12-20 19:11 (verify.sh PASS run 1; arrow taps = owner check)
+
+Base: 0.67.0 (tablet-verified 2026-12-04). Minor, protocol lane (a tap writes one more value). Owner: "It would be
+better if it sets it for me based on the recommended when i cycle the bags"; estimates count too ("Yes, follow estimates").
+- `act::cycle_bag`, after the plan is confirmed on the wanted bag and before the chart load, calls the new
+  `act::grind_follow_bag`: the next-shot grind becomes `data::grind_target`, the number the grind tile shows for the
+  loaded bag (the recommendation's `next`, else the starting estimate's `grind`), written as the tile writes it.
+- Left alone: no number ("--"), a value that is not a finite number or is outside 0..100, an unchanged value, and a
+  Grind Advisor without `recommendation_for_current_bag` (its fallbacks can hand over the bag just left). A failed
+  switch never reaches it; an error in it is logged and the cycle still completes.
+- Only the two bag arrows. Bean Scanner and DYE's bean picker are unchanged; so is `adjust_grind`.
+- Tests: pass_31_offline 23/23 (new); pass_30's version pin relaxed to 0.67+; pass_15's harness loads the new proc.
+
+**Safety status:** no new kind of write. Write path, on an arrow tap only: `::plugins::DYE::settings(next_grinder_setting)`
+(only while DYE runs and has the key) and `::settings(grinder_setting)` in memory, then the stepper's own deferred save
+(`_save_soon dye` / `core`: `plugins save_settings DYE`, `save_settings`, once, 700 ms later). The exact two values and
+route of the + / - grind stepper. No file, history, history_v2 or SDB write; nothing is sent to the DE1.
+
 ## 0.67.0 - Tap the home weight readout to tare a connected scale (pass 30, 2026-12-04) - TABLET-VERIFIED 2026-12-04 22:16 (verify.sh PASS run 1)
 
 Base: 0.66.0 (1f1a1c8, tablet-verified). Minor, protocol lane (changes what a tap does). Owner: "Tear with a tap. When
